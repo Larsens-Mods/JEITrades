@@ -1,5 +1,6 @@
 package de.larsensmods.jeitrades.mixin;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -7,7 +8,8 @@ import net.minecraft.world.item.trading.TradeCost;
 import net.minecraft.world.item.trading.VillagerTrade;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -29,17 +31,14 @@ public interface VillagerTradeAccessor {
     @Accessor("merchantPredicate")
     Optional<LootItemCondition> jeitrades$merchantPredicate();
 
-    @Accessor("givenItemModifiers")
-    List<LootItemFunction> jeitrades$givenItemModifiers();
-
     @Accessor("maxUses")
-    NumberProvider jeitrades$maxUses();
+    Holder<ContextIntProvider> jeitrades$maxUses();
 
     @Accessor("reputationDiscount")
-    NumberProvider jeitrades$reputationDiscount();
+    Holder<ContextFloatProvider> jeitrades$reputationDiscount();
 
     @Accessor("xp")
-    NumberProvider jeitrades$xp();
+    Holder<ContextIntProvider> jeitrades$xp();
 
     @Accessor("doubleTradePriceEnchantments")
     Optional<HolderSet<Enchantment>> jeitrades$doubleTradePriceEnchantments();

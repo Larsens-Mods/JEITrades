@@ -28,7 +28,7 @@ public record TransformedTradeSet(Set<TransformedVillagerTrade> trades) {
 
     public static TransformedTradeSet fromTradeSet(TradeSet tradeSet) {
         Set<TransformedVillagerTrade> trades = new HashSet<>();
-        for(Holder<VillagerTrade> trade : tradeSet.getTrades()) {
+        for(Holder<VillagerTrade> trade : tradeSet.trades()) {
             trades.add(TransformedVillagerTrade.fromVillagerTrade(trade.value()));
         }
         return new TransformedTradeSet(trades);

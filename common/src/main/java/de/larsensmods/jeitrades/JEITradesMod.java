@@ -32,7 +32,7 @@ import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.functions.SetPotionFunction;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -128,7 +128,7 @@ public class JEITradesMod {
         LOG.debug("Trade set data:");
         registry.listElements().forEach(entryRef -> {
             LOG.debug("- Found trade set {}:", entryRef.key().identifier());
-            entryRef.value().getTrades().forEach(trade -> {
+            entryRef.value().trades().forEach(trade -> {
                 LOG.debug("  - {}: {}", trade.getRegisteredName(), trade.value());
             });
             if(entryRef.is(TradeSets.WANDERING_TRADER_BUYING)){
@@ -151,16 +151,17 @@ public class JEITradesMod {
         for(LootPoolEntryContainer entry : entries){
             if(entry instanceof LootItem lootItem){
                 Holder<Item> itemHolder = ((LootItemAccessor) lootItem).jeitrades$item();
-                int weight = ((LootPoolSingletonContainerAccessor) lootItem).jeitrades$weight();
+                int weight = ((UniformContainerBaseAccessor) lootItem).jeitrades$weight();
                 int minCount = 1, maxCount = 1;
 
                 Optional<Holder<Potion>> potionType = Optional.empty();
                 Optional<Set<ResourceKey<Enchantment>>> enchantmentOptions = Optional.empty();
 
-                List<LootItemFunction> lootFunctions = ((LootPoolSingletonContainerAccessor) lootItem).jeitrades$functions();
-                for(LootItemFunction function : lootFunctions){
+                Optional<Holder<LootItemFunction>> lootFunction = ((LootPoolEntryContainerAccessor) lootItem).jeitrades$modifier();
+                if(lootFunction.isPresent()){
+                    LootItemFunction function = lootFunction.get().value();
                     if(function instanceof SetItemCountFunction itemCountFunction){
-                        NumberProvider numberProvider = ((SetItemCountFunctionAccessor) itemCountFunction).jeitrades$count();
+                        ContextIntProvider numberProvider = ((SetItemCountFunctionAccessor) itemCountFunction).jeitrades$count().value();
                         minCount = NumberProviderUtils.minFromNumberProvider(numberProvider);
                         maxCount = NumberProviderUtils.maxFromNumberProvider(numberProvider);
                     }else if(function instanceof SetPotionFunction potionFunction){

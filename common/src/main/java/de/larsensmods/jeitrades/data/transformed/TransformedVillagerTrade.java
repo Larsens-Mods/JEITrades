@@ -7,7 +7,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.trading.TradeCost;
 import net.minecraft.world.item.trading.VillagerTrade;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
 
 import java.util.Optional;
 
@@ -47,8 +47,8 @@ public record TransformedVillagerTrade(ItemStackTemplate wants, Optional<ItemSta
 
     private static ItemStackTemplate templateFromTradeCost(TradeCost cost){
         int count = 0;
-        if(cost.count() instanceof ConstantValue(float value)){
-            count = (int) value;
+        if(cost.count().value() instanceof ConstantValue(int value)){
+            count = value;
         }else{
             JEITradesMod.LOG.warn("Trade wants count is not a constant value, defaulting to 0");
         }

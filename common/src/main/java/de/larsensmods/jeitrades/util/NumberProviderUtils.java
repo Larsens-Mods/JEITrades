@@ -1,14 +1,14 @@
 package de.larsensmods.jeitrades.util;
 
 import de.larsensmods.jeitrades.JEITradesMod;
-import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.BinomialDistributionGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 
 public class NumberProviderUtils {
 
-    public static int minFromNumberProvider(NumberProvider provider){
+    public static int minFromNumberProvider(ContextIntProvider provider){
         switch (provider) {
             case ConstantValue constant -> {
                 return (int) constant.value();
@@ -17,7 +17,7 @@ public class NumberProviderUtils {
                 return 0;
             }
             case UniformGenerator uniform -> {
-                return minFromNumberProvider(uniform.min());
+                return minFromNumberProvider(uniform.min().value());
             }
             default -> {
                 JEITradesMod.LOG.warn("Found unsupported loot item function number provider type (min): {}", provider.getClass().getName());
@@ -26,16 +26,16 @@ public class NumberProviderUtils {
         }
     }
 
-    public static int maxFromNumberProvider(NumberProvider provider){
+    public static int maxFromNumberProvider(ContextIntProvider provider){
         switch (provider) {
             case ConstantValue constant -> {
                 return (int) constant.value();
             }
             case BinomialDistributionGenerator binomial -> {
-                return maxFromNumberProvider(binomial.n());
+                return maxFromNumberProvider(binomial.n().value());
             }
             case UniformGenerator uniform -> {
-                return minFromNumberProvider(uniform.max());
+                return minFromNumberProvider(uniform.max().value());
             }
             default -> {
                 JEITradesMod.LOG.warn("Found unsupported loot item function number provider type (max): {}", provider.getClass().getName());

@@ -9,7 +9,7 @@ version = "${version}"
 displayName = "${mod_name}"
 #updateJSONURL="https://change.me.example.invalid/updates.json" #optional (see https://docs.neoforged.net/docs/misc/updatechecker/)
 #displayURL="https://change.me.to.your.mods.homepage.example.invalid/" #optional (displayed in the mod UI)
-logoFile="icon.png" #optional
+iconFile="icon.png" #optional
 credits="${credits}" #optional
 authors = "${mod_author}" #optional
 description = '''${description}'''
@@ -36,12 +36,5 @@ side = "BOTH"
 modId = "jei"
 type = "optional"
 versionRange = "[${jei_version},)"
-ordering = "NONE"
-side = "CLIENT"
-
-[[dependencies.${mod_id}]]
-modId = "roughlyenoughitems"
-type = "optional"
-versionRange = "[${rei_version},)"
 ordering = "NONE"
 side = "CLIENT"
