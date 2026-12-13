@@ -2,13 +2,18 @@ package de.larsensmods.jeitrades.data.transformed;
 
 import de.larsensmods.jeitrades.JEITradesMod;
 import de.larsensmods.jeitrades.mixin.VillagerTradeAccessor;
+import de.larsensmods.jeitrades.util.NumberProviderUtils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.trading.TradeCost;
 import net.minecraft.world.item.trading.VillagerTrade;
-import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
 
+import java.util.List;
 import java.util.Optional;
 
 public record TransformedVillagerTrade(ItemStackTemplate wants, Optional<ItemStackTemplate> additionalWants, ItemStackTemplate gives) {
@@ -46,18 +51,28 @@ public record TransformedVillagerTrade(ItemStackTemplate wants, Optional<ItemSta
     }
 
     private static ItemStackTemplate templateFromTradeCost(TradeCost cost){
-        int count = 0;
-        if(cost.count().value() instanceof ConstantValue(int value)){
-            count = value;
-        }else{
-            JEITradesMod.LOG.warn("Trade wants count is not a constant value, defaulting to 0");
+        var provider = cost.count().value();
+        int min = NumberProviderUtils.minFromNumberProvider(provider);
+        int max = NumberProviderUtils.maxFromNumberProvider(provider);
+
+        if(min == max){
+            int count = min > 0 ? min : 1;
+            JEITradesMod.LOG.debug("Parsed data: item={}, count={}", cost.item().getRegisteredName(), count);
+            return new ItemStackTemplate(cost.item(), count, DataComponentPatch.EMPTY);
         }
-        JEITradesMod.LOG.debug("Parsed data: item={}, count={}", cost.item().getRegisteredName(), count);
-        if(count == 0){
-            JEITradesMod.LOG.warn("Trade Item {} wants count is zero, changing to 1", cost.item().getRegisteredName());
-            count = 1;
-        }
-        return new ItemStackTemplate(cost.item(), count, DataComponentPatch.EMPTY);
+
+        int count = max == Integer.MAX_VALUE ? 1 : Math.max(1, max);
+        count = Math.min(count, cost.item().value().getDefaultMaxStackSize());
+
+        Component priceRange = (min == Integer.MIN_VALUE || max == Integer.MAX_VALUE)
+                ? Component.translatable("jeitrades.villager.price_varies")
+                : Component.translatable("jeitrades.villager.price_range", min, max);
+        priceRange = priceRange.copy().withStyle(style -> style.withColor(ChatFormatting.YELLOW).withItalic(false));
+
+        JEITradesMod.LOG.debug("Parsed data: item={}, count={} (varies {}-{})", cost.item().getRegisteredName(), count, min, max);
+        return new ItemStackTemplate(cost.item(), count, DataComponentPatch.builder()
+                .set(DataComponents.LORE, new ItemLore(List.of(priceRange)))
+                .build());
     }
 
 }
