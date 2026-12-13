@@ -5,6 +5,8 @@
   "jeitrades.villager.level_3": "III",
   "jeitrades.villager.level_4": "IV",
   "jeitrades.villager.level_5": "V",
+  "jeitrades.villager.price_range": "Price varies: %s-%s",
+  "jeitrades.villager.price_varies": "Price varies",
 
   "jeitrades.bartering.title": "Piglin Bartering",
   "jeitrades.bartering.count_range": "%s to %s Items",
