@@ -1,42 +1,41 @@
-package de.larsensmods.jeitrades.jei;
+package de.larsensmods.jeitrades.viewer;
 
-import de.larsensmods.jeitrades.JEITradesMod;
+import de.larsensmods.ddrvpcore.api.viewer.IRecipeEntry;
 import de.larsensmods.jeitrades.data.BarteringData;
-import mezz.jei.api.recipe.category.extensions.IRecipeCategoryExtension;
-import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.ItemLike;
+import org.jetbrains.annotations.NotNull;
 
 import java.text.DecimalFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
-public class BarteringTypeHelper implements IRecipeCategoryExtension<BarteringTypeHelper> {
-
-    public static final IRecipeType<BarteringTypeHelper> RECIPE_TYPE = IRecipeType.create(Identifier.fromNamespaceAndPath(JEITradesMod.MOD_ID, "bartering"), BarteringTypeHelper.class);
+public class BarteringRecipeEntry implements IRecipeEntry {
 
     public static int totalWeight = 0;
 
-    public static List<BarteringTypeHelper> buildRecipes(BarteringData data) {
+    public static List<BarteringRecipeEntry> buildRecipes(BarteringData data) {
         if(data == null){
-            JEITradesMod.LOG.warn("No Bartering data present, skipping...");
             return List.of();
         }
-        List<BarteringTypeHelper> recipes = new ArrayList<>();
+        List<BarteringRecipeEntry> recipes = new ArrayList<>();
         int newTotalWeight = 0;
         for(BarteringData.Entry entry : data.entries()){
             newTotalWeight += entry.weight();
-            recipes.add(new BarteringTypeHelper(entry));
+            recipes.add(new BarteringRecipeEntry(entry));
         }
         totalWeight = newTotalWeight;
         return recipes;
@@ -46,7 +45,7 @@ public class BarteringTypeHelper implements IRecipeCategoryExtension<BarteringTy
 
     public final BarteringData.Entry entry;
 
-    public  BarteringTypeHelper(BarteringData.Entry entry) {
+    public BarteringRecipeEntry(BarteringData.Entry entry) {
         this.entry = entry;
     }
 
@@ -80,21 +79,23 @@ public class BarteringTypeHelper implements IRecipeCategoryExtension<BarteringTy
         return outputs;
     }
 
-    @Override
-    public void drawInfo(BarteringTypeHelper recipe, int recipeWidth, int recipeHeight, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
-        int textX = 35, textY = 13;
-
-        guiGraphics.pose().pushMatrix();
-        guiGraphics.pose().translate(textX, textY);
-        guiGraphics.pose().scale(1f, 1f);
-        guiGraphics.text(Minecraft.getInstance().font, buildChanceText(), 0, 0, ARGB.opaque(8), false);
-        guiGraphics.pose().popMatrix();
-    }
-
-    private Component buildChanceText() {
+    public Component buildChanceText() {
         DecimalFormat decimalFormat = new DecimalFormat("#.00");
-        Component text = Component.literal(decimalFormat.format(((double) entry.weight() / totalWeight) * 100) + "%");
-        return text;
+        return Component.literal(decimalFormat.format(((double) entry.weight() / totalWeight) * 100) + "%");
     }
 
+    @Override
+    public @NotNull Identifier category() {
+        return BarteringCategory.BARTERING_CATEGORY;
+    }
+
+    @Override
+    public @NotNull List<ItemLike> inputStacks() {
+        return List.of(Items.GOLD_INGOT);
+    }
+
+    @Override
+    public @NotNull List<ItemLike> resultStacks() {
+        return getOutputs().stream().map(ItemStack::getItem).collect(Collectors.toList());
+    }
 }

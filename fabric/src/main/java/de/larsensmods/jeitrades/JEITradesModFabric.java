@@ -1,33 +1,20 @@
 package de.larsensmods.jeitrades;
 
-import de.larsensmods.jeitrades.networking.ServerNetworkHandler;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
-import org.jspecify.annotations.NonNull;
+import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 
-public class JEITradesModFabric implements ModInitializer {
+public class JEITradesModFabric implements ModInitializer, PreLaunchEntrypoint {
     
     @Override
     public void onInitialize() {
-        ServerNetworkHandler networkHandler = new ServerNetworkHandler();
+        JEITradesMod.init();
 
-        ServerLoginConnectionEvents.QUERY_START.register(networkHandler::sendData);
+        ServerLevelEvents.LOAD.register((server, level) -> JEITradesMod.onWorldLoaded(server));
+    }
 
-        JEITradesMod.init(networkHandler);
-
-        ServerLevelEvents.LOAD.register(new ServerLevelEvents.Load() {
-            boolean loaded = false;
-
-            @Override
-            public void onLevelLoad(@NonNull MinecraftServer server, @NonNull ServerLevel level) {
-                if(!loaded) {
-                    JEITradesMod.onWorldLoaded(server);
-                    loaded = true;
-                }
-            }
-        });
+    @Override
+    public void onPreLaunch() {
+        JEITradesMod.preInit();
     }
 }

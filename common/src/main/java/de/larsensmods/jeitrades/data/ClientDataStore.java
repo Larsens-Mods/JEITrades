@@ -1,7 +1,6 @@
 package de.larsensmods.jeitrades.data;
 
-import de.larsensmods.jeitrades.cache.DataCache;
-import de.larsensmods.jeitrades.config.ConfigManager;
+import de.larsensmods.ddrvpcore.api.cache.DataCache;
 
 public final class ClientDataStore {
 
@@ -10,16 +9,12 @@ public final class ClientDataStore {
 
     public static void storeVillagerTradeData(VillagerTradeData data){
         VILLAGER_TRADE_DATA = data;
-        if(ConfigManager.getConfig().isCacheLastDataset()){
-            DataCache.writeVillagerTradeData(data);
-        }
+        DataCache.writeCache(data);
     }
 
     public static void storeBarteringData(BarteringData data){
         BARTERING_DATA = data;
-        if(ConfigManager.getConfig().isCacheLastDataset()){
-            DataCache.writeBarteringData(data);
-        }
+        DataCache.writeCache(data);
     }
 
 }
