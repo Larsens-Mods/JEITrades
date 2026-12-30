@@ -14,6 +14,7 @@ java {
 }
 
 repositories {
+    mavenLocal()
     maven {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
@@ -25,6 +26,14 @@ repositories {
     maven {
         name = "Architectury"
         url = "https://maven.architectury.dev"
+    }
+    maven {
+        name = "GitHubPackages"
+        url = uri("https://maven.pkg.github.com/larsens-mods/ddrvpcore")
+        credentials {
+            username = project.findProperty("gpr.user") ?: System.getenv("GITHUB_USERNAME")
+            password = project.findProperty("gpr.key") ?: System.getenv("GITHUB_TOKEN")
+        }
     }
 }
 
@@ -50,24 +59,23 @@ jar {
 
 processResources {
     var expandProps = [
-            'version'                      : version,
-            'group'                        : project.group, //Else we target the task's group.
-            'minecraft_version'            : minecraft_version,
-            'minecraft_version_range'      : minecraft_version_range,
-            'fabric_version'               : fabric_version,
-            'fabric_loader_version'        : fabric_loader_version,
-            'mod_name'                     : mod_name,
-            'mod_author'                   : mod_author,
-            'mod_id'                       : mod_id,
-            'license'                      : license,
-            'description'                  : project.description,
-            'neoforge_version'             : neoforge_version,
-            'neoforge_loader_version_range': neoforge_loader_version_range,
-            'credits'                      : credits,
-            'java_version'                 : java_version,
-            'jei_version'                  : jei_version,
-            'rei_version'                  : rei_version,
-            'architectury_version'         : architectury_version
+            'version'                        : version,
+            'group'                          : project.group, //Else we target the task's group.
+            'minecraft_version'              : minecraft_version,
+            'minecraft_version_range'        : minecraft_version_range,
+            'minecraft_version_range_fabric' : minecraft_version_range_fabric,
+            'fabric_version'                 : fabric_version,
+            'fabric_loader_version'          : fabric_loader_version,
+            'mod_name'                       : mod_name,
+            'mod_author'                     : mod_author,
+            'mod_id'                         : mod_id,
+            'license'                        : license,
+            'description'                    : project.description,
+            'neoforge_version'               : neoforge_version,
+            'neoforge_loader_version_range'  : neoforge_loader_version_range,
+            'credits'                        : credits,
+            'java_version'                   : java_version,
+            'ddrvpcore_version'              : ddrvpcore_version
     ]
 
     var jsonExpandProps = expandProps.collectEntries {

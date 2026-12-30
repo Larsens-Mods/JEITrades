@@ -1,5 +1,6 @@
 package de.larsensmods.jeitrades.data;
 
+import de.larsensmods.ddrvpcore.api.data.IDataObject;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -10,9 +11,12 @@ import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.*;
 
-public record BarteringData(Set<Entry> entries) {
+public record BarteringData(Set<Entry> entries) implements IDataObject<BarteringData> {
 
-    public static BarteringData readFrom(FriendlyByteBuf buf) {
+    public static final BarteringData EMPTY = new BarteringData(Set.of());
+
+    @Override
+    public BarteringData readFrom(FriendlyByteBuf buf) {
         int size = buf.readInt();
         Set<Entry> entries = new HashSet<>(size);
         for (int i = 0; i < size; i++) {
@@ -21,6 +25,12 @@ public record BarteringData(Set<Entry> entries) {
         return new BarteringData(entries);
     }
 
+    @Override
+    public String objectName() {
+        return "bartering_data";
+    }
+
+    @Override
     public void writeTo(FriendlyByteBuf buf) {
         buf.writeInt(entries.size());
 

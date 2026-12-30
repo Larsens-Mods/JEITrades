@@ -1,5 +1,6 @@
 package de.larsensmods.jeitrades.data;
 
+import de.larsensmods.ddrvpcore.api.data.IDataObject;
 import de.larsensmods.jeitrades.data.transformed.TransformedTradeSet;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -16,9 +17,12 @@ import java.util.Set;
 
 public record VillagerTradeData(TransformedTradeSet wanderingBuy, TransformedTradeSet wanderingSellCommon, TransformedTradeSet wanderingSellUncommon,
                                 Map<Identifier, TransformedTradeSet> villagerTradeSets,
-                                Set<ProfessionData> villagerProfessions) {
+                                Set<ProfessionData> villagerProfessions) implements IDataObject<VillagerTradeData> {
 
-    public static VillagerTradeData readFrom(FriendlyByteBuf buf) {
+    public static final VillagerTradeData EMPTY = new VillagerTradeData(null, null, null, Map.of(), Set.of());
+
+    @Override
+    public VillagerTradeData readFrom(FriendlyByteBuf buf) {
         TransformedTradeSet wanderingBuy = TransformedTradeSet.readFrom(buf);
         TransformedTradeSet wanderingSellCommon = TransformedTradeSet.readFrom(buf);
         TransformedTradeSet wanderingSellUncommon = TransformedTradeSet.readFrom(buf);
@@ -40,6 +44,12 @@ public record VillagerTradeData(TransformedTradeSet wanderingBuy, TransformedTra
         return new VillagerTradeData(wanderingBuy, wanderingSellCommon, wanderingSellUncommon, villagerTradeSets, villagerProfessions);
     }
 
+    @Override
+    public String objectName() {
+        return "trades_data";
+    }
+
+    @Override
     public void writeTo(FriendlyByteBuf buf) {
         wanderingBuy.writeTo(buf);
         wanderingSellCommon.writeTo(buf);
