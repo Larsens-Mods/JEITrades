@@ -1,13 +1,16 @@
 package de.larsensmods.jeitrades;
 
-import de.larsensmods.jeitrades.cache.DataCache;
-import de.larsensmods.jeitrades.config.ConfigManager;
+import de.larsensmods.ddrvpcore.api.cache.DataCache;
+import de.larsensmods.ddrvpcore.api.networking.Channels;
+import de.larsensmods.ddrvpcore.api.viewer.ViewerPluginRegistry;
 import de.larsensmods.jeitrades.data.BarteringData;
+import de.larsensmods.jeitrades.data.ClientDataStore;
 import de.larsensmods.jeitrades.data.VillagerTradeData;
 import de.larsensmods.jeitrades.data.transformed.TransformedTradeSet;
 import de.larsensmods.jeitrades.mixin.*;
-import de.larsensmods.jeitrades.networking.INetworkHandler;
+import de.larsensmods.jeitrades.networking.TradesChannel;
 import de.larsensmods.jeitrades.util.NumberProviderUtils;
+import de.larsensmods.jeitrades.viewer.JEITradesViewerPlugin;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.core.*;
@@ -44,15 +47,19 @@ public class JEITradesMod {
     public static final String MOD_ID = "jeitrades";
     public static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
 
-    private static INetworkHandler networkHandler;
+    public static void preInit(){
+        LOG.info("PreInit");
 
-    public static void init(INetworkHandler netHandler) {
+        Channels.registerChannel(TradesChannel.INSTANCE);
+        ViewerPluginRegistry.register(new JEITradesViewerPlugin());
+    }
+
+    public static void init() {
         LOG.info("Initializing JEITradesMod");
-        networkHandler = netHandler;
 
-        if(ConfigManager.getConfig().isCacheLastDataset()){
-            DataCache.loadIfAvailable();
-        }
+        //TODO: Caching config check
+        ClientDataStore.BARTERING_DATA = DataCache.readCache(BarteringData.EMPTY);
+        ClientDataStore.VILLAGER_TRADE_DATA = DataCache.readCache(VillagerTradeData.EMPTY);
     }
 
     public static void onWorldLoaded(MinecraftServer server) {
@@ -69,14 +76,14 @@ public class JEITradesMod {
 
         VillagerTradeData data = new VillagerTradeData(wanderingTrades.get(1), wanderingTrades.get(2), wanderingTrades.get(3), villagerTradeSets, professions);
 
-        networkHandler.setVillagerTradeData(data);
+        TradesChannel.INSTANCE.setTradeData(data);
 
         //Piglin Bartering
         LootTable barteringTable = server.reloadableRegistries().getLootTable(BuiltInLootTables.PIGLIN_BARTERING);
 
         BarteringData barteringData = buildBarteringData(barteringTable);
 
-        networkHandler.setBarteringData(barteringData);
+        TradesChannel.INSTANCE.setBarteringData(barteringData);
     }
 
     private static void buildPoiTypes(Registry<PoiType> registry, Set<Holder.Reference<PoiType>> outputSet) {

@@ -17,14 +17,8 @@
         "main": [
           "de.larsensmods.jeitrades.JEITradesModFabric"
         ],
-        "client": [
-          "de.larsensmods.jeitrades.client.JEITradesModFabricClient"
-        ],
-        "jei_mod_plugin": [
-            "de.larsensmods.jeitrades.jei.JEITradesPlugin"
-        ],
-        "rei_client": [
-            "de.larsensmods.jeitrades.rei.REITradesPlugin"
+        "preLaunch": [
+            "de.larsensmods.jeitrades.JEITradesModFabric"
         ]
     },
     "mixins": [
@@ -33,11 +27,9 @@
     "depends": {
         "fabricloader": ">=${fabric_loader_version}",
         "fabric-api": "*",
-        "minecraft": "~${minecraft_version}",
-        "java": ">=${java_version}"
-    },
-    "suggests": {
-        "jei": ">=${jei_version}"
+        "minecraft": "${minecraft_version_range_fabric}",
+        "java": ">=${java_version}",
+        "ddrvpcore": ">=${ddrvpcore_version}"
     }
 }
   
